@@ -33,13 +33,15 @@ def trending(count):
 
 
 def landing(request):
-    products = trending(14)
+    products = trending(20)
+    # Close-up shoe photos look out of place in the large rolling picture.
+    hero = [p for p in products if p.category != "footwear"][:6]
     return render(
         request,
         "wardrobe/landing.html",
         {
-            "hero": products[:6],
-            "trending": products[6:],
+            "hero": hero,
+            "trending": [p for p in products if p not in hero][:8],
             "product_count": Product.objects.filter(in_stock=True).count(),
             "store_count": Product.objects.values("store").distinct().count(),
         },
