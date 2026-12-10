@@ -130,3 +130,18 @@ if (searchInput && !calm) {
   };
   type();
 }
+
+// Home page hero: roll to the next picture every few seconds, pausing on hover.
+const slides = document.querySelectorAll(".roller-item");
+if (slides.length > 1 && !calm) {
+  const roller = slides[0].parentElement;
+  let current = 0;
+  setInterval(() => {
+    if (document.hidden || roller.matches(":hover, :focus-within")) return;
+    const leaving = slides[current];
+    current = (current + 1) % slides.length;
+    slides.forEach((slide) => slide.classList.remove("off"));
+    leaving.classList.replace("on", "off");
+    slides[current].classList.add("on");
+  }, 2800);
+}
