@@ -33,13 +33,13 @@ def trending(count):
 
 
 def landing(request):
-    products = trending(11)
+    products = trending(14)
     return render(
         request,
         "wardrobe/landing.html",
         {
-            "hero": products[:3],
-            "trending": products[3:],
+            "hero": products[:6],
+            "trending": products[6:],
             "product_count": Product.objects.filter(in_stock=True).count(),
             "store_count": Product.objects.values("store").distinct().count(),
         },

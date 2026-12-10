@@ -225,3 +225,25 @@
   .filters[open] > div { animation: rise .35s ease-out both; }
   @keyframes shimmer { to { background-position: -250% 0; } }
 }
+
+@layer components {
+  /* Home page hero: one picture at a time, rolling upwards. */
+  .roller { position: relative; min-height: 26rem; overflow: hidden; border-radius: 1.5rem; background: #1b1019; }
+  .roller-item {
+    position: absolute; inset: 0; visibility: hidden; transform: translateY(100%);
+    transition: transform .9s cubic-bezier(.7, 0, .2, 1), visibility 0s .9s;
+  }
+  .roller-item.on { visibility: visible; transform: none; transition: transform .9s cubic-bezier(.7, 0, .2, 1); }
+  .roller-item.off { transform: translateY(-100%); }
+  .roller-item img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
+  .roller-label {
+    position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
+    padding: 3rem 1.25rem 1rem; background: linear-gradient(transparent, rgb(9 6 10 / .9)); color: #fff;
+  }
+  .roller-label strong { color: var(--red); }
+  .roller-ring {
+    position: absolute; top: .75rem; right: .75rem; width: 6.5rem; height: 6.5rem; border-radius: 50%;
+    background: rgb(14 10 13 / .75); pointer-events: none; animation: spin 12s linear infinite;
+  }
+  .roller-ring text { fill: var(--red); font-size: 11px; font-weight: 600; letter-spacing: 1px; }
+}

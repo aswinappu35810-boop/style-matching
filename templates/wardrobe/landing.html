@@ -33,14 +33,24 @@
         </div>
         <div class="dots absolute bottom-7 right-8 hidden sm:block" aria-hidden="true"></div>
       </div>
-      <div class="reveal grid min-h-80 grid-cols-3 items-center gap-3 overflow-hidden rounded-3xl bg-gradient-to-br from-[#5a3550] to-[#1b1019] p-4">
+      <div class="reveal roller">
         {% for product in hero %}
-          <a href="{{ product.product_url }}" target="_blank" rel="noopener" class="float block overflow-hidden rounded-t-full rounded-b-2xl shadow-lg {% if forloop.counter == 2 %}h-[92%]{% else %}h-[72%]{% endif %}" style="animation-delay: -{{ forloop.counter }}.5s">
-            <img src="{{ product.thumbnail }}" alt="{{ product.title }}" class="h-full w-full object-cover">
+          <a href="{{ product.product_url }}" target="_blank" rel="noopener" class="roller-item {% if forloop.first %}on{% endif %}">
+            <img src="{{ product.thumbnail }}" alt="{{ product.title }}">
+            <span class="roller-label">
+              <span class="clamp">{{ product.title }}</span>
+              <strong>₹{{ product.price|floatformat:"0g" }}</strong>
+            </span>
           </a>
         {% empty %}
-          <p class="display red col-span-3 text-center text-3xl">New styles coming soon</p>
+          <p class="display red text-center text-3xl">New styles coming soon</p>
         {% endfor %}
+        {% if hero %}
+          <svg class="roller-ring" viewBox="0 0 120 120" aria-hidden="true">
+            <defs><path id="ring" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0"/></defs>
+            <text><textPath href="#ring" textLength="280">NEW STYLES ✦ FIND YOUR MATCH ✦</textPath></text>
+          </svg>
+        {% endif %}
       </div>
     </section>
 
