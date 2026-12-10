@@ -1,0 +1,7 @@
+Django>=5.2,<6
+django-environ
+pillow
+requests
+langchain-core
+langchain-google-genai
+langchain-chroma

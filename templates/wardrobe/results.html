@@ -1,0 +1,50 @@
+{% extends "app_base.html" %}
+
+{% block title %}Your outfits · Style Match{% endblock %}
+{% block heading %}Your <span class="red">Outfits</span>{% endblock %}
+{% block subheading %}{{ match.occasion }} · Size {{ match.size }} · Budget ₹{{ match.budget }}{% endblock %}
+
+{% block content %}
+<section class="reveal mt-4 flex flex-wrap items-center gap-4 rounded-3xl bg-blush p-4">
+  <img src="{{ match.image.url }}" alt="Your item" class="h-28 w-28 rounded-2xl object-cover">
+  <p class="display text-2xl">Outfits for your {{ match.analysis.color }} {{ match.analysis.item_name }}</p>
+</section>
+
+{% for outfit in match.outfits %}
+  <section class="panel reveal mt-4 p-5">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h2 class="display text-2xl">{{ outfit.name }}</h2>
+      <p class="red font-semibold">Total ₹{{ outfit.total|floatformat:0 }} <span class="chip ml-1">₹{{ outfit.left|floatformat:0 }} under budget</span></p>
+    </div>
+    <p class="muted mt-2">{{ outfit.explanation }}</p>
+    <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {% for item in outfit.items %}
+        <a href="{{ item.product_url }}" target="_blank" rel="noopener" class="card">
+          <div class="shot"><img src="{{ item.image_url }}" alt="{{ item.title }}" loading="lazy"></div>
+          <div class="p-3">
+            <p class="display clamp">{{ item.title }}</p>
+            <p class="red font-semibold">₹{{ item.price|floatformat:0 }}</p>
+            <p class="muted truncate text-xs">{{ item.store }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endfor %}
+
+<section class="mt-6">
+  <h2 class="display text-2xl">Find similar on other shops</h2>
+  {% for link in links %}
+    <div class="mt-3">
+      <p class="muted text-sm">{{ link.phrase }}</p>
+      <div class="mt-1 flex flex-wrap gap-2">
+        {% for shop, url in link.shops.items %}
+          <a href="{{ url }}" target="_blank" rel="noopener" class="pill">{{ shop }}</a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</section>
+
+<p class="muted mt-6 text-sm">Prices and stock may differ on the seller's site.</p>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "app_base.html" %}
+
+{% block title %}History · Style Match{% endblock %}
+{% block heading %}Your <span class="red">History</span>{% endblock %}
+{% block subheading %}Every search is saved automatically.{% endblock %}
+
+{% block content %}
+<section class="mt-4">
+  <div class="flex items-center justify-between gap-3">
+    <h2 class="display text-2xl">Searches</h2>
+    {% if searches %}
+      <form method="post" action="{% url 'clear_history' %}" data-confirm="Delete all saved searches?">
+        {% csrf_token %}
+        <button type="submit" class="pill">Clear all</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <ul class="mt-3 space-y-3">
+    {% for search in searches %}
+      <li class="panel reveal flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="min-w-0">
+          <p class="display truncate text-xl">{{ search.query|default:"Filtered search" }}</p>
+          <p class="muted text-xs">
+            <time datetime="{{ search.created_at|date:'c' }}">{{ search.created_at|date:"d M Y, g:i A" }}</time>
+            · {{ search.result_count }} result{{ search.result_count|pluralize }}
+          </p>
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            {% for label in search.filter_labels %}<span class="chip">{{ label }}</span>{% empty %}<span class="chip">No filters</span>{% endfor %}
+          </div>
+        </div>
+        <div class="flex shrink-0 gap-2">
+          <a href="{{ search.search_url }}" class="btn btn-solid">Search again</a>
+          <form method="post" action="{% url 'delete_search' search.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-line" aria-label="Delete search {{ search.query|default:'Filtered search' }}">Delete</button>
+          </form>
+        </div>
+      </li>
+    {% empty %}
+      <li class="panel p-8 text-center">
+        <p class="display text-2xl">No searches yet</p>
+        <a href="{% url 'dashboard' %}" class="btn btn-solid mt-4">Start searching <span class="arrow">→</span></a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if matches %}
+  <section class="mt-8">
+    <h2 class="display text-2xl">Photo matches</h2>
+    <div class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+      {% for match in matches %}
+        <a href="{% url 'results' match.id %}" class="card reveal">
+          <div class="shot"><img src="{{ match.image.url }}" alt="{{ match.analysis.item_name }}" loading="lazy"></div>
+          <div class="p-3">
+            <p class="display clamp">{{ match.analysis.item_name }}</p>
+            <p class="muted text-xs">{{ match.occasion }} · {{ match.created_at|date:"d M Y" }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

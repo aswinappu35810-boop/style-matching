@@ -1,0 +1,11 @@
+<a href="{{ product.product_url }}" target="_blank" rel="noopener" class="card reveal">
+  <div class="shot"><img src="{{ product.thumbnail }}" alt="{{ product.title }}" loading="lazy"></div>
+  <div class="flex flex-1 items-end justify-between gap-2 p-3">
+    <div class="min-w-0">
+      <p class="display clamp text-base">{{ product.title }}</p>
+      <p class="red mt-1 font-semibold">₹{{ product.price|floatformat:"0g" }}</p>
+      <p class="muted truncate text-xs">{{ product.store }}</p>
+    </div>
+    <span class="go" aria-hidden="true">+</span>
+  </div>
+</a>

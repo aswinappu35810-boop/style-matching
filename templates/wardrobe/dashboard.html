@@ -1,0 +1,93 @@
+{% extends "app_base.html" %}
+
+{% block title %}Dashboard · Style Match{% endblock %}
+{% block heading %}Welcome, <span class="red">{{ user.first_name|default:user.username }}</span>{% endblock %}
+{% block subheading %}Find clothes, shoes and accessories across shops.{% endblock %}
+
+{% block backdrop %}{% include "partials/backdrop.html" %}{% endblock %}
+
+{% block content %}
+<div class="mt-3 flex flex-col gap-6">
+
+  <section class="search-hero reveal">
+    <div class="text-center">
+      <h2 class="display text-4xl sm:text-5xl">What are you <span class="shimmer">looking for?</span></h2>
+      <p class="muted mt-2 text-sm">
+        <span class="font-semibold text-brand" data-count="{{ product_count }}">{{ product_count }}</span> products from
+        <span class="font-semibold text-brand" data-count="{{ store_count }}">{{ store_count }}</span> shops
+      </p>
+    </div>
+
+    <form method="get" action="{% url 'dashboard' %}#results" class="mx-auto mt-6 max-w-3xl">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" class="h-6 w-6 shrink-0 text-brand" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search-input" type="search" name="q" value="{{ form.q.value|default:'' }}" maxlength="200" aria-label="Search products" placeholder="Search for shirts, sneakers, sarees…">
+        <button type="submit" class="btn btn-solid shine">Search</button>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm">
+        <span class="muted">Try:</span>
+        {% for word in suggestions %}
+          <a href="?q={{ word|urlencode }}#results" class="suggestion">{{ word }}</a>
+        {% endfor %}
+      </div>
+
+      <details class="filters mt-5" {% if has_filters or form.errors %}open{% endif %}>
+        <summary class="pill mx-auto flex w-fit items-center gap-2">
+          <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+          Filters
+          <span class="chevron" aria-hidden="true">▾</span>
+        </summary>
+        <div class="panel mt-3 grid grid-cols-2 gap-3 p-4 md:grid-cols-4">
+          {% for field in form %}
+            {% if field.name != "q" %}
+              <label class="field">{{ field.label }}{{ field }}{{ field.errors }}</label>
+            {% endif %}
+          {% endfor %}
+          <button type="submit" class="btn btn-solid col-span-full">Apply filters</button>
+        </div>
+      </details>
+    </form>
+
+    <nav aria-label="Categories" class="mt-5 flex flex-wrap justify-center gap-2">
+      {% for key, label in categories %}
+        <a href="?category={{ key }}#results" class="pill {% if form.data.category == key %}active{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </section>
+
+  <section id="results" class="scroll-mt-4">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="display text-2xl">
+        {% if searched %}<span class="red" data-count="{{ total_results }}">{{ total_results }}</span> result{{ total_results|pluralize }}{% else %}<span class="spark">✦</span> Fresh picks{% endif %}
+      </h2>
+      {% if searched %}<a href="{% url 'dashboard' %}" class="pill">Clear search</a>{% endif %}
+    </div>
+    {% if shops %}
+      <div class="panel mt-3 flex flex-wrap items-center gap-2 p-4">
+        <p class="mr-2 text-sm"><span class="muted">Also search</span> <span class="font-semibold">“{{ shop_query }}”</span> <span class="muted">on</span></p>
+        {% for shop, url in shops.items %}
+          <a href="{{ url }}" target="_blank" rel="noopener" class="btn btn-line">{{ shop }} <span class="arrow">↗</span></a>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if page.object_list %}
+      <div class="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+        {% for product in page %}{% include "partials/product_card.html" %}{% endfor %}
+      </div>
+      {% if page.paginator.num_pages > 1 %}
+        <nav aria-label="Pages" class="mt-5 flex items-center justify-center gap-3">
+          {% if page.has_previous %}<a class="pill" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.previous_page_number }}#results">‹ Previous</a>{% endif %}
+          <span class="muted text-sm">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+          {% if page.has_next %}<a class="pill" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page.next_page_number }}#results">Next ›</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      <div class="panel mt-3 p-8 text-center">
+        <p class="display text-2xl">Nothing found</p>
+        <p class="muted mt-1">Try fewer words or a higher price limit.</p>
+      </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

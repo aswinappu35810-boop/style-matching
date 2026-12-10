@@ -1,0 +1,29 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Style Match{% endblock %}</title>
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <!-- Browser build of Tailwind: fine for development, compile it before production. -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-blush: #3a2434;
+      --color-cream: #2a2228;
+      --color-brand: #d79cc6;
+      --color-line: rgb(255 255 255 / .13);
+      --color-sky: #292434;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  {% block body %}{% endblock %}
+  <script src="{% static 'js/app.js' %}"></script>
+  <script src="{% static 'js/upload.js' %}"></script>
+</body>
+</html>

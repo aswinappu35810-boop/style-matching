@@ -1,30 +1,58 @@
-# StyleFinder 🛍️
+# Style Match
 
-A modern web app that helps you find clothes and other products quickly. Search, filter and save your searches, all in a clean, animated pink-and-cream design.
+Upload a photo of clothing you own and get matching outfits filtered by occasion, size and budget.
 
-## ✨ Features
-- **Home Page** – Explains what the site does and shows trending products
-- **Login / Sign Up** – Simple user login with form validation
-- **Dashboard** – Search and filter clothes, shoes, accessories and home products
-- **Search History** – Saves every search automatically so you can run it again or delete it
-- **Favorites** – Save the products you like
-- **Animations** – Smooth transitions, hover effects and animated charts
-- **Responsive** – Works on desktop, tablet and mobile
+Django, Tailwind CSS, JavaScript, LangChain, Chroma and Gemini. Product data comes from
+Shopify stores' public `/products.json` feeds.
 
-## 🎨 Design
-The layout follows a modern dashboard design, restyled in a light pink, cream and red color theme with elegant serif headings.
+## Pages
 
-## 🛠️ Tech Stack
-- HTML, CSS, JavaScript
-- LocalStorage (to save history and favorites)
+| URL | Page |
+|---|---|
+| `/` | Home: what the site does, trending products, how it works |
+| `/signup/`, `/login/` | Accounts (email and password) |
+| `/dashboard/` | Search and filter products, with links to search Amazon, Flipkart, Myntra, Ajio and Meesho |
+| `/history/` | Saved searches (search again or delete) and photo matches |
+| `/match/` | Upload a photo and get AI outfits |
 
-## 🚀 Getting Started
-1. Clone the repository
-   git clone https://github.com/your-username/stylefinder.git
-2. Open `index.html` in your browser
+Colors and animations live in `static/css/app.css` and `static/js/app.js`.
 
-## 📸 Screenshots
-_Add screenshots of the Home, Login, Dashboard and History pages here._
+## Setup (PowerShell)
 
-## 📄 License
-This project is open source under the MIT License.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env   # then set SECRET_KEY and GEMINI_API_KEY
+.\.venv\Scripts\python.exe manage.py migrate
+```
+
+## Load products
+
+```powershell
+.\.venv\Scripts\python.exe manage.py import_shopify www.bonkerscorner.com neemans.com --max 100
+.\.venv\Scripts\python.exe manage.py import_shopify thebearhouse.com --gender men --max 100
+.\.venv\Scripts\python.exe manage.py import_shopify www.libas.in --gender women --max 100
+.\.venv\Scripts\python.exe manage.py build_index
+```
+
+Run `build_index --rebuild` after re-importing, so changed products are embedded again.
+
+## Run
+
+```powershell
+.\.venv\Scripts\python.exe manage.py runserver
+```
+
+Open http://127.0.0.1:8000
+
+## Test
+
+```powershell
+.\.venv\Scripts\python.exe manage.py test
+```
+
+## Before going public
+
+- Get permission from each store whose products you show.
+- Set `DEBUG=False`, serve static and media files properly, and compile Tailwind.
+- Add rate limiting to the upload form and delete old uploads.

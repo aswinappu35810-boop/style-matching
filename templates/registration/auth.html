@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}{% if signup %}Sign up{% else %}Log in{% endif %} · Style Match{% endblock %}
+
+{% block body %}
+<div class="mx-auto flex min-h-screen max-w-5xl items-center p-3 sm:p-6">
+  <div class="frame grid w-full gap-4 p-4 md:grid-cols-2">
+
+    <aside class="reveal relative hidden flex-col justify-between overflow-hidden rounded-3xl bg-blush p-9 md:flex">
+      <span class="spark absolute right-8 top-8 text-4xl" aria-hidden="true">✦</span>
+      <h2 class="display red mt-10 text-6xl">Shape<br>Your Style</h2>
+      <p class="mt-4 max-w-xs text-lg">Save your searches and get outfit ideas made for you.</p>
+      <div class="relative mt-8 h-52" aria-hidden="true">
+        <div class="float absolute bottom-0 left-2 h-48 w-32 rounded-t-full bg-brand"></div>
+        <div class="float absolute bottom-0 left-28 h-32 w-40 rounded-t-full bg-cream shadow-lg" style="animation-delay:-2s"></div>
+        <div class="float absolute bottom-24 right-8 h-20 w-20 rounded-full bg-sky" style="animation-delay:-4s"></div>
+      </div>
+      <div class="dots mt-6"></div>
+    </aside>
+
+    <main class="reveal p-3 sm:p-8">
+      {% include "partials/logo.html" %}
+
+      <div class="mt-7 flex gap-2">
+        <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="pill {% if not signup %}active{% endif %}">Log in</a>
+        <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="pill {% if signup %}active{% endif %}">Sign up</a>
+      </div>
+
+      <h1 class="display red mt-6 text-4xl">{% if signup %}Create account{% else %}Welcome back{% endif %}</h1>
+
+      {% if form.non_field_errors %}
+        <div role="alert" class="alert mt-4">{{ form.non_field_errors|join:" " }}</div>
+      {% endif %}
+
+      <form method="post" class="mt-5 space-y-4" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% for field in form %}
+          <label class="field">
+            {% if field.name == "password1" %}Password{% elif field.name == "password2" %}Confirm password{% else %}{{ field.label }}{% endif %}
+            {{ field }}
+            {% if field.name == "password1" %}<span class="mt-1 block font-normal">At least 8 characters, not only numbers.</span>{% endif %}
+            {{ field.errors }}
+          </label>
+        {% endfor %}
+        <button type="submit" class="btn btn-solid w-full">{% if signup %}Sign up{% else %}Log in{% endif %} <span class="arrow">→</span></button>
+      </form>
+
+      <p class="muted mt-5 text-center text-sm">
+        {% if signup %}
+          Already have an account? <a href="{% url 'login' %}" class="red font-semibold">Log in</a>
+        {% else %}
+          New here? <a href="{% url 'signup' %}" class="red font-semibold">Create an account</a>
+        {% endif %}
+      </p>
+    </main>
+  </div>
+</div>
+{% endblock %}

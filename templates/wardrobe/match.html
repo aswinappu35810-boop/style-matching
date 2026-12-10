@@ -1,0 +1,82 @@
+{% extends "app_base.html" %}
+
+{% block title %}Photo Match · Style Match{% endblock %}
+{% block heading %}Photo <span class="red">Match</span> <span class="spark text-2xl">✦</span>{% endblock %}
+{% block subheading %}Upload a photo of clothing you own and your AI stylist builds the outfit.{% endblock %}
+
+{% block backdrop %}{% include "partials/backdrop.html" %}{% endblock %}
+
+{% block content %}
+{% if error %}<p role="alert" class="alert mt-4">{{ error }}</p>{% endif %}
+
+<form id="match-form" method="post" enctype="multipart/form-data" class="mt-4 grid gap-4 xl:grid-cols-2">
+  {% csrf_token %}
+
+  <div class="reveal flex flex-col">
+    <label id="drop-zone" class="scanner">
+      <span class="corner corner-tl"></span><span class="corner corner-tr"></span>
+      <span class="corner corner-bl"></span><span class="corner corner-br"></span>
+      <img id="preview" alt="Selected photo" class="hidden max-h-80 rounded-2xl">
+      <span id="drop-text">
+        <span class="halo float">
+          <svg viewBox="0 0 24 24" class="h-10 w-10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        </span>
+        <span class="display block text-3xl">Drop your photo here</span>
+        <span class="muted mt-2 block text-sm">or click to choose · JPG, PNG or WebP, up to 5 MB</span>
+      </span>
+      <span class="scan-line" aria-hidden="true"></span>
+      <input id="id_image" type="file" name="image" accept="image/jpeg,image/png,image/webp" required class="sr-only">
+    </label>
+    {{ form.image.errors }}
+  </div>
+
+  <div class="panel reveal space-y-5 p-5">
+    <fieldset class="field">
+      <legend class="mb-2">Occasion</legend>
+      <div class="flex flex-wrap gap-2">
+        {% for value, label in form.occasion.field.choices %}
+          <label class="choice">
+            <input type="radio" name="occasion" value="{{ value }}" {% if value == form.occasion.value or not form.occasion.value and forloop.first %}checked{% endif %}>
+            <span>{{ label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      {{ form.occasion.errors }}
+    </fieldset>
+
+    <fieldset class="field">
+      <legend class="mb-2">Clothing size</legend>
+      <div class="flex flex-wrap gap-2">
+        {% for value, label in form.size.field.choices %}
+          <label class="choice">
+            <input type="radio" name="size" value="{{ value }}" {% if value == form.size.value %}checked{% endif %}>
+            <span>{{ label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      {{ form.size.errors }}
+    </fieldset>
+
+    <label class="field">{{ form.shoe_size.label }}{{ form.shoe_size }}{{ form.shoe_size.errors }}</label>
+
+    <div>
+      <label class="field">{{ form.budget.label }}{{ form.budget }}{{ form.budget.errors }}</label>
+      <input id="budget-range" type="range" min="500" max="20000" step="500" value="{{ form.budget.value|default:3000 }}" class="mt-3 w-full" aria-label="Budget slider">
+    </div>
+
+    <button id="submit" type="submit" class="btn btn-solid shine w-full">✦ Find my outfits</button>
+  </div>
+</form>
+
+<ol class="mt-4 grid gap-3 sm:grid-cols-3">
+  <li class="tile reveal"><span class="display red text-3xl">1</span><p class="font-semibold">AI reads your photo</p><p class="muted text-sm">Type, color, pattern and style.</p></li>
+  <li class="tile reveal"><span class="display red text-3xl">2</span><p class="font-semibold">Finds what matches</p><p class="muted text-sm">Products in your size and budget.</p></li>
+  <li class="tile reveal"><span class="display red text-3xl">3</span><p class="font-semibold">Explains each outfit</p><p class="muted text-sm">Up to 3 looks, with reasons.</p></li>
+</ol>
+
+<div id="loader" class="loader" role="status" hidden>
+  <i></i>
+  <p id="loader-text" class="display text-2xl">Reading your photo…</p>
+  <p class="muted text-sm">This takes a few seconds.</p>
+</div>
+{% endblock %}

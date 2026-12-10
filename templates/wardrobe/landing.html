@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Style Match · Find your style{% endblock %}
+
+{% block body %}
+<div class="mx-auto max-w-6xl p-2 sm:p-6">
+  <div class="frame p-4 sm:p-6">
+
+    <header class="flex flex-wrap items-center justify-between gap-4">
+      {% include "partials/logo.html" %}
+      <nav class="order-3 flex w-full justify-center gap-7 text-sm md:order-none md:w-auto">
+        <a href="#trending" class="hover:text-brand">Trending</a>
+        <a href="#how" class="hover:text-brand">How it works</a>
+        <a href="#about" class="hover:text-brand">About</a>
+      </nav>
+      <div class="flex gap-2">
+        {% if user.is_authenticated %}
+          <a href="{% url 'dashboard' %}" class="btn btn-solid">Dashboard</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn btn-line">Log in</a>
+          <a href="{% url 'signup' %}" class="btn btn-solid">Sign up</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <section class="mt-5 grid gap-3 md:grid-cols-2">
+      <div class="reveal relative flex flex-col justify-center rounded-3xl bg-blush p-7 sm:p-10">
+        <span class="spark absolute right-8 top-8 text-4xl" aria-hidden="true">✦</span>
+        <h1 class="display red text-5xl sm:text-7xl">Find Your<br>Perfect Match</h1>
+        <p class="mt-5 max-w-sm text-lg">Search clothes from several shops in one place, or upload a photo and let AI build the outfit.</p>
+        <div class="mt-7">
+          <a href="{% url 'dashboard' %}" class="btn btn-solid">Go to Dashboard <span class="arrow">→</span></a>
+        </div>
+        <div class="dots absolute bottom-7 right-8 hidden sm:block" aria-hidden="true"></div>
+      </div>
+      <div class="reveal grid min-h-80 grid-cols-3 items-center gap-3 overflow-hidden rounded-3xl bg-gradient-to-br from-[#5a3550] to-[#1b1019] p-4">
+        {% for product in hero %}
+          <a href="{{ product.product_url }}" target="_blank" rel="noopener" class="float block overflow-hidden rounded-t-full rounded-b-2xl shadow-lg {% if forloop.counter == 2 %}h-[92%]{% else %}h-[72%]{% endif %}" style="animation-delay: -{{ forloop.counter }}.5s">
+            <img src="{{ product.thumbnail }}" alt="{{ product.title }}" class="h-full w-full object-cover">
+          </a>
+        {% empty %}
+          <p class="display red col-span-3 text-center text-3xl">New styles coming soon</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section id="trending" class="mt-12 scroll-mt-4">
+      <div class="flex items-center justify-between">
+        <h2 class="display red text-3xl sm:text-4xl"><span class="spark">✦</span> Trending Now</h2>
+        <div class="flex gap-2">
+          <button type="button" class="round" data-scroll="-1" aria-label="Previous products">‹</button>
+          <button type="button" class="round" data-scroll="1" aria-label="Next products">›</button>
+        </div>
+      </div>
+      {% if trending %}
+        <div id="strip" class="strip mt-3">
+          {% for product in trending %}{% include "partials/product_card.html" %}{% endfor %}
+        </div>
+        <div id="strip-progress" class="progress"><i></i></div>
+      {% else %}
+        <p class="muted mt-4">No products yet. Import some with the <code>import_shopify</code> command.</p>
+      {% endif %}
+    </section>
+
+    <section id="how" class="mt-14 scroll-mt-4">
+      <h2 class="display red text-3xl sm:text-4xl"><span class="spark">✦</span> How It Works</h2>
+      <ol class="mt-5 grid gap-4 md:grid-cols-3">
+        <li class="reveal panel p-6">
+          <span class="display red text-5xl">1</span>
+          <h3 class="display mt-3 text-2xl">Create an account</h3>
+          <p class="muted mt-2">Sign up with your email. Your searches are saved to your account.</p>
+        </li>
+        <li class="reveal panel bg-blush! p-6">
+          <span class="display red text-5xl">2</span>
+          <h3 class="display mt-3 text-2xl">Search or upload</h3>
+          <p class="muted mt-2">Filter by category, size, price and shop. Or upload a photo of something you own.</p>
+        </li>
+        <li class="reveal panel p-6">
+          <span class="display red text-5xl">3</span>
+          <h3 class="display mt-3 text-2xl">Shop the look</h3>
+          <p class="muted mt-2">Open any product on the seller's site. Come back to a past search whenever you like.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="about" class="mt-14 grid scroll-mt-4 items-center gap-6 md:grid-cols-2">
+      <div class="reveal grid grid-cols-2 gap-3 rounded-3xl bg-blush p-6 text-center">
+        <div class="rounded-2xl bg-cream p-6">
+          <p class="display red text-5xl" data-count="{{ product_count }}">{{ product_count }}</p>
+          <p class="muted mt-1 text-sm">products to explore</p>
+        </div>
+        <div class="rounded-2xl bg-sky p-6">
+          <p class="display red text-5xl" data-count="{{ store_count }}">{{ store_count }}</p>
+          <p class="muted mt-1 text-sm">fashion shops</p>
+        </div>
+        <p class="display col-span-2 py-4 text-2xl">One search, many shops.</p>
+      </div>
+      <div class="reveal">
+        <h2 class="display red text-4xl sm:text-5xl">Made for<br>Everyday <span class="spark text-3xl">✦</span></h2>
+        <p class="muted mt-4 max-w-md">Style Match is a fashion and product finder. It gathers clothes, shoes and accessories so you can compare them side by side. Its AI stylist reads a photo of your clothing, suggests what goes with it within your budget, and explains why.</p>
+        <a href="{% url 'dashboard' %}" class="btn btn-line mt-6">Start searching <span class="arrow">→</span></a>
+      </div>
+    </section>
+
+    <footer class="muted mt-12 border-t border-line pt-4 text-center text-sm">
+      Prices and stock may differ on the seller's site.
+    </footer>
+  </div>
+</div>
+{% endblock %}
